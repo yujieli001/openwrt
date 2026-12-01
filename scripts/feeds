@@ -973,7 +973,18 @@ $arg or usage();
 parse_config;
 foreach my $cmd (keys %commands) {
 	$arg eq $cmd and do {
-		exit(&{$commands{$cmd}}());
+		my $ret = &{$commands{$cmd}}();
+
+		# OPENWRT-LOCAL: update/install reset the feed working trees, which would
+		# silently drop the local tweaks kept as patches under package/patches/.
+		# Re-apply them here so a feed refresh cannot revert them. Drop this block
+		# if it ever conflicts while rebasing onto upstream.
+		if (($arg eq 'update' || $arg eq 'install') && !$ret) {
+			system('./scripts/apply-feed-patches.sh') != 0 and
+				warn "WARNING: 有本地 feed 补丁未能应用，请检查 package/patches/ 下的对应补丁\n";
+		}
+
+		exit($ret);
 	};
 }
 usage();
