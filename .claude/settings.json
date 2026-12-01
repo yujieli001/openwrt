@@ -17,7 +17,10 @@
       "Bash(chmod +x /tmp/qbt-probe/askpass.sh)",
       "Bash(node test-parse.js /data/openwrt/openwrt/package/openwrt-qBittorrent/luci-app-qbittorrent/htdocs/luci-static/resources/view/qbittorrent.js)",
       "Bash(curl -s -m 20 --noproxy '*' -H 'User-Agent: Mozilla/5.0' -o served.js -w \"设备下发 JS: HTTP %{http_code} size=%{size_download}\\\\n\" \"http://openwrt.nbyg.net/luci-static/resources/view/qbittorrent.js?e2e=1\")",
-      "Bash(node test-device.js served.js)"
+      "Bash(node test-device.js served.js)",
+      "Bash(git check-ignore *)",
+      "Bash(gh auth *)",
+      "Bash(git -C feeds/passwall_packages diff -- v2ray-plugin/Makefile)"
     ]
   }
 }

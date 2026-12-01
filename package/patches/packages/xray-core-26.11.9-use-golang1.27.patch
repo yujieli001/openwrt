@@ -1,0 +1,29 @@
+diff --git a/net/xray-core/Makefile b/net/xray-core/Makefile
+index 810ba54..b8465c9 100644
+--- a/net/xray-core/Makefile
++++ b/net/xray-core/Makefile
+@@ -1,19 +1,21 @@
+ include $(TOPDIR)/rules.mk
+ 
+ PKG_NAME:=xray-core
+-PKG_VERSION:=26.3.27
++PKG_VERSION:=26.11.9
+ PKG_RELEASE:=1
+ 
+ PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.gz
+ PKG_SOURCE_URL:=https://codeload.github.com/XTLS/Xray-core/tar.gz/v$(PKG_VERSION)?
+-PKG_HASH:=992a4997e6bb846d11469435d687f99ef812fcde1e0a009bb8e95189ea20331d
++PKG_HASH:=d5a47bed1b85e1cdfe3cb2f88a02e2db7144f0f8bee541d20b84fafa8fdf6c8d
+ 
+ PKG_MAINTAINER:=Tianling Shen <cnsztl@immortalwrt.org>
+ PKG_LICENSE:=MPL-2.0
+ PKG_LICENSE_FILES:=LICENSE
+ 
+ PKG_BUILD_DIR:=$(BUILD_DIR)/Xray-core-$(PKG_VERSION)
+-PKG_BUILD_DEPENDS:=golang/host
++# go.mod requires go >= 1.27; the feed default (golang1.26) is too old and
++# GOTOOLCHAIN=local forbids fetching a newer one, so pick 1.27 explicitly.
++PKG_BUILD_DEPENDS:=golang1.27/host
+ PKG_BUILD_PARALLEL:=1
+ PKG_BUILD_FLAGS:=no-mips16
+ 

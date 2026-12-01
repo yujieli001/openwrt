@@ -27,3 +27,10 @@ git -C feeds/passwall_packages diff -- v2ray-plugin/Makefile \
 | 补丁 | 原因 |
 | --- | --- |
 | `passwall_packages/v2ray-plugin-use-golang1.27.patch` | v2ray-plugin 5.57.0 的 `go.mod` 要求 `go >= 1.26.11`，而 packages feed 默认的 `golang1.26` 是 1.26.9，且 OpenWrt 强制 `GOTOOLCHAIN=local` 不允许自动切换工具链，编译会立刻失败。把 `PKG_BUILD_DEPENDS` 指到 feed 自带的 `golang1.27`（1.27.1）即可，telegraf、tailscale 也是这么写的。等 packages feed 把 1.26 的补丁位升到 ≥1.26.11 后这条补丁可以去掉。 |
+| `packages/xray-core-26.11.9-use-golang1.27.patch` | 把 xray-core 从 26.3.27 升到上游最新的 v26.11.9（2026-11-09）。该版本 `go.mod` 要求 `go 1.27`，所以同时把 `PKG_BUILD_DEPENDS` 改为 `golang1.27/host`。 |
+| `packages/sing-box-1.14.6.patch` | 把 sing-box 从 1.13.21 升到上游最新的 v1.14.6（2026-11-28）。`go.mod` 只要求 `go 1.26.0`，沿用默认工具链即可，编译选项与 `sing-box`/`sing-box-tiny` 变体均未改动。 |
+
+xray-core 与 sing-box 在 packages 和 passwall_packages 两个 feed 里都有配方，`./scripts/feeds install -a`
+按 `feeds.conf.default` 中的顺序取先出现的 packages feed，因此这里升的是 packages 那份。passwall_packages
+里对应版本相同（xray 26.11.9 / sing-box 1.14.6），但包名子集与 `CONFIG_SINGBOX_WITH_*` 一类配置符号不同
+（它用 `CONFIG_SING_BOX_BUILD_*`，且没有 `sing-box-tiny`、`xray-example`），换用那份会改动现有 `.config`。
