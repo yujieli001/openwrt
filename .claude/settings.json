@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 -I probe.py)",
+      "Bash(curl -s -m 20 --noproxy '*' -c cj.txt -o /dev/null \"http://openwrt.nbyg.net/cgi-bin/luci/admin\" -w \"GET admin -> HTTP %{http_code}\\\\n\")",
+      "Bash(curl -s -m 20 --noproxy * -X POST http://openwrt.nbyg.net/cgi-bin/luci/admin/ubus -H 'Content-Type: application/json' -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"call\",\"params\":[null,\"session\",\"login\",[\"admin\",\"password\"]]}')",
+      "Bash(curl -s -m 20 --noproxy '*' -X POST \"http://openwrt.nbyg.net/cgi-bin/luci/admin/ubus\" -H 'Content-Type: application/json' -d '{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"list\",\"params\":null}')",
+      "Bash(curl -s -m 20 --noproxy '*' -o dev.js -w \"HTTP %{http_code} size=%{size_download}\\\\n\" -H 'User-Agent: Mozilla/5.0' \"http://openwrt.nbyg.net/luci-static/resources/view/qbittorrent.js?probe=1\")",
+      "Bash(/data/openwrt/openwrt/staging_dir/host/bin/apk --version)",
+      "Bash(/data/openwrt/openwrt/staging_dir/host/bin/apk adbdump *)",
+      "Bash(tar -tvf luci-app-qbittorrent-1.0.2-r1.apk)",
+      "Bash(tar -xzf /data/openwrt/openwrt/dl/qBittorrent-release-5.3.0.tar.gz --wildcards 'qBittorrent-release-5.3.0/src/app/options.cpp' 'qBittorrent-release-5.3.0/src/app/options.h')",
+      "Bash(tar -tzf /data/openwrt/openwrt/dl/qBittorrent-release-5.3.0.tar.gz)",
+      "Bash(tar -xzf /data/openwrt/openwrt/dl/qBittorrent-release-5.3.0.tar.gz --wildcards 'qBittorrent-release-5.3.0/src/app/cmdoptions.cpp')",
+      "Bash(python3 -c \"import pexpect; print\\('pexpect 可用'\\)\")",
+      "Bash(ssh -V)",
+      "Bash(chmod +x /tmp/qbt-probe/askpass.sh)",
+      "Bash(node test-parse.js /data/openwrt/openwrt/package/openwrt-qBittorrent/luci-app-qbittorrent/htdocs/luci-static/resources/view/qbittorrent.js)",
+      "Bash(curl -s -m 20 --noproxy '*' -H 'User-Agent: Mozilla/5.0' -o served.js -w \"设备下发 JS: HTTP %{http_code} size=%{size_download}\\\\n\" \"http://openwrt.nbyg.net/luci-static/resources/view/qbittorrent.js?e2e=1\")",
+      "Bash(node test-device.js served.js)"
+    ]
+  }
+}
