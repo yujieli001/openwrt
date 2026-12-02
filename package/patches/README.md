@@ -34,6 +34,7 @@ git -C feeds/passwall_packages diff -- v2ray-plugin/Makefile \
 | `openrung/30-luci-app-fix-license-path-and-depends.patch` | 同上，`luci-app-openrung` 的 `$(TOPDIR)/LICENSE` 路径在 feed 场景不存在，改从 feed 根目录拷进 build 目录；DEPENDS 补 `+luci-lua-runtime`（本树 LuCI 的 Lua/CBI 运行时已独立成包，只有 luci-base 不会被 dispatcher 加载）。 |
 | `passwall2/10-default-openrung-socks-node.patch` | passwall2 首启缺省配置（`0_default_config`）里增加 openrung 的 socks 类型节点（127.0.0.1:44025，无认证 socks5），并把分流节点 `rulenode` 的 `default_node` 从示例节点 `examplenode` 换成 `openrung`，与测试路由器上的实机配置保持一致。防死锁依赖上一行的 DIRECT 组方案。 |
 | `passwall2/20-menu-title-passwall2.patch` | LuCI 菜单标题由上游的 `PassWall 2`（带空格的品牌名写法）改为 `PassWall2`（与包名/仓库名一致的连写）。全界面仅此一处，zh-cn.po 无该词条、不存在翻译覆盖。 |
+| `openrung/40-luci-app-passwall2-labels.patch` | openrung LuCI 页面上 `passwall_service` 下拉项的显示文案：选项 `PassWall 2` 改为 `PassWall2`，说明改为"本固件缺省配置为 passwall2"；下拉缺省值也从 `passwall` 改为 `passwall2`，与 `10-…` 改后的 UCI 缺省一致（原来页面上选项默认高亮 passwall、实际 UCI 是 passwall2，两者对不上）。 |
 
 ## openrung feed 的升级方式
 

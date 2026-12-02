@@ -1,0 +1,17 @@
+diff --git a/package/luci-app-openrung/openrung.lua b/package/luci-app-openrung/openrung.lua
+index 0048edd..521d8a0 100644
+--- a/package/luci-app-openrung/openrung.lua
++++ b/package/luci-app-openrung/openrung.lua
+@@ -73,9 +73,9 @@ pw_guard.rmempty = false
+ pw_guard.description = translate("执行 openrung-client check 时暂停原本正在运行的 PassWall，检测结束后自动恢复；原本关闭则保持关闭。")
+ 
+ local pw_service = s:option(Value, "passwall_service", translate("PassWall 服务名称"))
+-pw_service.default = "passwall"
++pw_service.default = "passwall2"
+ pw_service:value("passwall", "PassWall")
+-pw_service:value("passwall2", "PassWall 2")
+-pw_service.description = translate("通常保持默认 passwall；使用 PassWall 2 时选择 passwall2。")
++pw_service:value("passwall2", "PassWall2")
++pw_service.description = translate("passwall 对应 PassWall，passwall2 对应 PassWall2；本固件缺省配置为 passwall2。")
+ 
+ return m
