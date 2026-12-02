@@ -1,0 +1,13 @@
+diff --git a/luci-app-passwall2/luasrc/controller/passwall2.lua b/luci-app-passwall2/luasrc/controller/passwall2.lua
+index 58359b9..c2a1e3f 100644
+--- a/luci-app-passwall2/luasrc/controller/passwall2.lua
++++ b/luci-app-passwall2/luasrc/controller/passwall2.lua
+@@ -26,7 +26,7 @@ function index()
+ 	entry({"admin", "services", appname, "hide"}, call("hide_menu")).leaf = true
+ 	local e
+ 	if api.uci_get_c("@global[0]", "hide_from_luci") ~= "1" then
+-		e = entry({"admin", "services", appname}, alias("admin", "services", appname, "settings"), _("PassWall 2"), 0)
++		e = entry({"admin", "services", appname}, alias("admin", "services", appname, "settings"), _("PassWall2"), 0)
+ 	else
+ 		e = entry({"admin", "services", appname}, alias("admin", "services", appname, "settings"), nil, 0)
+ 	end

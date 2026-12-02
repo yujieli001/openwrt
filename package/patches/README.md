@@ -33,6 +33,7 @@ git -C feeds/passwall_packages diff -- v2ray-plugin/Makefile \
 | `openrung/20-client-download-prebuilt-bin.patch` | 上游仓库只是打包配方，`Build/Prepare` 引用的 `./files/openrung-client.bin` 与 `$(TOPDIR)` 下的许可证文件在 feed 检出里都不存在，原样编译必失败。客户端是静态链接的 Go/sing-box 二进制（与固件用户空间无关），改为按 `$(ARCH)` 从上游 GitHub Release 下载对应 IPK/APK 资产（带 SHA256），apk 用主机端 `apk extract` 解包、ipk 用 tar 解 `data.tar.gz`，取其中的 `openrung-client.bin`；许可证文件改从 feed 根目录取。 |
 | `openrung/30-luci-app-fix-license-path-and-depends.patch` | 同上，`luci-app-openrung` 的 `$(TOPDIR)/LICENSE` 路径在 feed 场景不存在，改从 feed 根目录拷进 build 目录；DEPENDS 补 `+luci-lua-runtime`（本树 LuCI 的 Lua/CBI 运行时已独立成包，只有 luci-base 不会被 dispatcher 加载）。 |
 | `passwall2/10-default-openrung-socks-node.patch` | passwall2 首启缺省配置（`0_default_config`）里增加 openrung 的 socks 类型节点（127.0.0.1:44025，无认证 socks5），并把分流节点 `rulenode` 的 `default_node` 从示例节点 `examplenode` 换成 `openrung`，与测试路由器上的实机配置保持一致。防死锁依赖上一行的 DIRECT 组方案。 |
+| `passwall2/20-menu-title-passwall2.patch` | LuCI 菜单标题由上游的 `PassWall 2`（带空格的品牌名写法）改为 `PassWall2`（与包名/仓库名一致的连写）。全界面仅此一处，zh-cn.po 无该词条、不存在翻译覆盖。 |
 
 ## openrung feed 的升级方式
 
