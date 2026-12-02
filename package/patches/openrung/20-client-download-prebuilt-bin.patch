@@ -1,0 +1,98 @@
+diff --git a/package/openrung-client/Makefile b/package/openrung-client/Makefile
+index f4fdab4..46cd493 100644
+--- a/package/openrung-client/Makefile
++++ b/package/openrung-client/Makefile
+@@ -1,9 +1,52 @@
+ include $(TOPDIR)/rules.mk
+ 
+ PKG_NAME:=openrung-client
+-PKG_VERSION:=0.1.0
++PKG_VERSION:=1.2.0
+ PKG_RELEASE:=1
+ 
++OPENRUNG_TAG:=openrung-x86_64-universal-v$(PKG_VERSION)
++PKG_SOURCE_URL:=https://github.com/mengxianbo/openwrt-openrung/releases/download/$(OPENRUNG_TAG)
++
++# 上游只按架构发布预编译的 IPK/APK（打包仓库里没有客户端源码，客户端是静态链接的
++# Go/sing-box 产物，不依赖固件用户空间）。按目标架构选择 release 资产；新增架构时
++# 在 https://github.com/mengxianbo/openwrt-openrung/releases/latest 找对应资产与
++# SHA256 加一行即可。
++ifeq ($(ARCH),x86_64)
++  OPENRUNG_ASSET:=openrung-client-openwrt-25.12.6.apk
++  OPENRUNG_PKGTYPE:=apk
++  OPENRUNG_HASH:=b3ab47dd515829d28494b55b94b6dd7fcc3f90d7dd76a927f0c0aa269c66ba82
++else ifeq ($(ARCH),aarch64_generic)
++  OPENRUNG_ASSET:=openrung-client-arm64-aarch64_generic.apk
++  OPENRUNG_PKGTYPE:=apk
++  OPENRUNG_HASH:=7a530b2e01fd67413eecc32896ff0c14b06b188af7f7c2abbcd017a783fc8850
++else ifeq ($(ARCH),aarch64_cortex-a53)
++  OPENRUNG_ASSET:=openrung-client-aarch64-cortex-a53.ipk
++  OPENRUNG_PKGTYPE:=ipk
++  OPENRUNG_HASH:=22db0aca4013f803f41c36400b8d40102578280f8eebf6a7dd13579dda65fb43
++else ifeq ($(ARCH),aarch64_cortex-a72)
++  OPENRUNG_ASSET:=openrung-client-aarch64-cortex-a72.ipk
++  OPENRUNG_PKGTYPE:=ipk
++  OPENRUNG_HASH:=798e97732b716a27cfe8f2d89bc8cd0f4bf5b3f631ffa5a66fea0399fd4d16b4
++else ifeq ($(ARCH),arm_cortex-a7_neon-vfpv4)
++  OPENRUNG_ASSET:=openrung-client-arm-cortex-a7-neon.ipk
++  OPENRUNG_PKGTYPE:=ipk
++  OPENRUNG_HASH:=b79e03eafee168dea5119cc708d3ba5a3768f00b1d5a695215d5a738944c5438
++else ifeq ($(ARCH),arm_cortex-a9_neon)
++  OPENRUNG_ASSET:=openrung-client-arm-cortex-a9-neon.ipk
++  OPENRUNG_PKGTYPE:=ipk
++  OPENRUNG_HASH:=184a1ad64005f03e2be308af158076172820ef3c7c4315677b29ca297116cd1d52713e6f
++else ifeq ($(ARCH),arm_cortex-a15_neon-vfpv4)
++  OPENRUNG_ASSET:=openrung-client-arm-cortex-a15.ipk
++  OPENRUNG_PKGTYPE:=ipk
++  OPENRUNG_HASH:=704b0362e24bbbb57c019d509434ff3c7c4315677b29ca297116cd1d52713e6f
++endif
++
++PKG_SOURCE:=$(OPENRUNG_ASSET)
++PKG_HASH:=$(OPENRUNG_HASH)
++
++# apk 资产用主机端 apk 工具解包（ipk 走 tar，无额外依赖）
++PKG_BUILD_DEPENDS:=apk/host
++
+ include $(INCLUDE_DIR)/package.mk
+ 
+ define Package/openrung-client
+@@ -15,12 +58,22 @@ define Package/openrung-client
+ endef
+ 
+ define Package/openrung-client/description
+- OpenRung client for the selected OpenWrt SDK target with OpenWrt procd service integration.
++ OpenRung client (prebuilt static Go/sing-box binary from upstream releases)
++ with OpenWrt procd service integration.
+ endef
+ 
+ define Build/Prepare
+ 	mkdir -p $(PKG_BUILD_DIR)
+-	$(CP) ./files/. $(PKG_BUILD_DIR)/
++	$(CP) ./openrung.config ./openrung.init ./openrung-client-wrapper ./99-openrung $(PKG_BUILD_DIR)/
++	$(CP) $(TOPDIR)/feeds/openrung/LICENSE $(TOPDIR)/feeds/openrung/THIRD_PARTY_NOTICES.md $(TOPDIR)/feeds/openrung/DISTRIBUTION-NOTICE-ADDENDUM.md $(PKG_BUILD_DIR)/
++	[ -n "$(OPENRUNG_ASSET)" ] || { echo "openrung-client: 架构 $(ARCH) 没有对应的上游预编译产物，请在 Makefile 的架构映射表中补充" >&2; exit 1; }
++ifeq ($(OPENRUNG_PKGTYPE),apk)
++	cd $(PKG_BUILD_DIR) && $(STAGING_DIR_HOST)/bin/apk extract --allow-untrusted $(DL_DIR)/$(PKG_SOURCE)
++else
++	cd $(PKG_BUILD_DIR) && tar -xOf $(DL_DIR)/$(PKG_SOURCE) data.tar.gz | tar -xz
++endif
++	mv $(PKG_BUILD_DIR)/usr/libexec/openrung-client.bin $(PKG_BUILD_DIR)/openrung-client.bin
++	rm -rf $(PKG_BUILD_DIR)/usr $(PKG_BUILD_DIR)/etc $(PKG_BUILD_DIR)/lib
+ endef
+ 
+ define Build/Compile
+@@ -46,11 +99,12 @@ define Package/openrung-client/install
+ 	$(INSTALL_DIR) $(1)/usr/libexec $(1)/usr/bin
+ 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/openrung-client.bin $(1)/usr/libexec/openrung-client.bin
+ 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/openrung-client-wrapper $(1)/usr/bin/openrung-client
+-	$(INSTALL_DIR) $(1)/etc/config $(1)/etc/init.d
++	$(INSTALL_DIR) $(1)/etc/config $(1)/etc/init.d $(1)/etc/uci-defaults
+ 	$(INSTALL_CONF) $(PKG_BUILD_DIR)/openrung.config $(1)/etc/config/openrung
+ 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/openrung.init $(1)/etc/init.d/openrung
++	$(INSTALL_BIN) $(PKG_BUILD_DIR)/99-openrung $(1)/etc/uci-defaults/99-openrung
+ 	$(INSTALL_DIR) $(1)/usr/share/openrung
+-	$(INSTALL_DATA) $(TOPDIR)/DISTRIBUTION-NOTICE-ADDENDUM.md $(1)/usr/share/openrung/DISTRIBUTION-NOTICE-ADDENDUM.md
++	$(INSTALL_DATA) $(PKG_BUILD_DIR)/DISTRIBUTION-NOTICE-ADDENDUM.md $(1)/usr/share/openrung/DISTRIBUTION-NOTICE-ADDENDUM.md
+ 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/LICENSE $(1)/usr/share/openrung/LICENSE
+ 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/THIRD_PARTY_NOTICES.md $(1)/usr/share/openrung/THIRD_PARTY_NOTICES.md
+ endef

@@ -5,3 +5,4 @@ src-git telephony https://github.com/yujieli001/telephony.git^2618106d5846a4a542
 src-git video https://github.com/yujieli001/video.git^094bf58da6682f895255a35a84349a79dab4bf95
 src-git passwall_packages https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git;main
 src-git passwall2 https://github.com/Openwrt-Passwall/openwrt-passwall2.git;main
+src-git openrung https://github.com/mengxianbo/openwrt-openrung.git^dece25d4c9cc261078c6907eb828ae2afc1361ba

@@ -1,0 +1,53 @@
+diff --git a/package/openrung-client/99-openrung b/package/openrung-client/99-openrung
+new file mode 100755
+index 0000000..a60e8da
+--- /dev/null
++++ b/package/openrung-client/99-openrung
+@@ -0,0 +1,23 @@
++#!/bin/sh
++# OpenRung 首启初始化：
++#  1. 确保 passwall2 豁免用 DIRECT 组（gid 9912）存在。passwall2 开 localhost_proxy
++#     时本机流量也会被劫持，openrung 守护进程主组设为 9912 后，其出网流量命中
++#     passwall2 自建的 PSW2_DIRECT 豁免规则，避免“默认出口指向本机 openrung socks
++#     节点”时节点自身引导流量被送进 sing-box 形成自引用死锁；
++#  2. 让主 dnsmasq 用 223.5.5.5 直解 openrung.org，防止控制面域名被代理 DNS
++#     链路吸走拿到 fake-IP；
++#  3. 使能并启动 openrung 服务（APK 镜像制作时不会运行包安装脚本，缺省开机启动
++#     在这里补上）。
++
++grep -q '^passwall_direct:' /etc/group 2>/dev/null ||
++	echo 'passwall_direct:x:9912:' >> /etc/group
++
++uci -q show dhcp | grep -q 'openrung.org' || {
++	uci add_list dhcp.@dnsmasq[0].server='/openrung.org/223.5.5.5'
++	uci commit dhcp
++}
++
++/etc/init.d/openrung enable
++[ "$(uci -q get openrung.main.enabled)" = "1" ] && /etc/init.d/openrung start
++
++exit 0
+diff --git a/package/openrung-client/openrung.config b/package/openrung-client/openrung.config
+index 4424974..0f9ef1e 100644
+--- a/package/openrung-client/openrung.config
++++ b/package/openrung-client/openrung.config
+@@ -7,4 +7,4 @@ config openrung 'main'
+     option proxy_port '44025'
+     option log_file '/var/log/openrung.log'
+     option passwall_guard '1'
+-    option passwall_service 'passwall'
++    option passwall_service 'passwall2'
+diff --git a/package/openrung-client/openrung.init b/package/openrung-client/openrung.init
+index 21ac153..b6e9c09 100755
+--- a/package/openrung-client/openrung.init
++++ b/package/openrung-client/openrung.init
+@@ -45,6 +45,9 @@ start_service() {
+     config_get relay_label main relay_label
+ 
+     procd_open_instance
++    # 主组设为 passwall2 豁免的 DIRECT 组（9912），避免本机 socks 节点被
++    # localhost_proxy 自引用劫持；组不存在（未装 passwall2 等）时按原样运行。
++    grep -q '^passwall_direct:' /etc/group 2>/dev/null && procd_set_param group passwall_direct
+     procd_set_param env HOME=/root XDG_CONFIG_HOME=/root/.config OPENRUNG_PROXY_PORT="$proxy_port"
+     procd_set_param command "$WRAPPER" connect -headless
+     [ -n "$relay_id" ] && procd_append_param command -relay-id "$relay_id"

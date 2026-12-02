@@ -1,0 +1,30 @@
+diff --git a/package/luci-app-openrung/Makefile b/package/luci-app-openrung/Makefile
+index 81537da..f2f5ed0 100644
+--- a/package/luci-app-openrung/Makefile
++++ b/package/luci-app-openrung/Makefile
+@@ -12,7 +12,7 @@ define Package/luci-app-openrung
+   CATEGORY:=LuCI
+   SUBMENU:=3. Applications
+   TITLE:=OpenRung LuCI application
+-  DEPENDS:=+luci-base +openrung-client
++  DEPENDS:=+luci-base +luci-lua-runtime +openrung-client
+   LICENSE:=GPL-3.0-or-later
+ endef
+ 
+@@ -23,6 +23,7 @@ endef
+ define Build/Prepare
+ 	mkdir -p $(PKG_BUILD_DIR)
+ 	$(CP) ./controller.lua ./openrung.lua $(PKG_BUILD_DIR)/
++	$(CP) $(TOPDIR)/feeds/openrung/LICENSE $(PKG_BUILD_DIR)/
+ endef
+ 
+ define Build/Compile
+@@ -34,7 +35,7 @@ define Package/luci-app-openrung/install
+ 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/controller.lua $(1)/usr/lib/lua/luci/controller/openrung.lua
+ 	$(INSTALL_DATA) $(PKG_BUILD_DIR)/openrung.lua $(1)/usr/lib/lua/luci/model/cbi/openrung/main.lua
+ 	$(INSTALL_DIR) $(1)/usr/share/licenses/luci-app-openrung
+-	$(INSTALL_DATA) $(TOPDIR)/LICENSE $(1)/usr/share/licenses/luci-app-openrung/LICENSE
++	$(INSTALL_DATA) $(PKG_BUILD_DIR)/LICENSE $(1)/usr/share/licenses/luci-app-openrung/LICENSE
+ endef
+ 
+ $(eval $(call BuildPackage,luci-app-openrung))

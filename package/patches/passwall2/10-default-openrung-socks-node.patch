@@ -1,0 +1,30 @@
+diff --git a/luci-app-passwall2/root/usr/share/passwall2/0_default_config b/luci-app-passwall2/root/usr/share/passwall2/0_default_config
+index 40d3a73..038ef4f 100644
+--- a/luci-app-passwall2/root/usr/share/passwall2/0_default_config
++++ b/luci-app-passwall2/root/usr/share/passwall2/0_default_config
+@@ -68,12 +68,24 @@ config nodes 'examplenode'
+ 	option tcp_fast_open '0'
+ 	option tcpMptcp '0'
+ 
++config nodes 'openrung'
++	option remarks 'OpenRung'
++	option type 'Xray'
++	option protocol 'socks'
++	option address '127.0.0.1'
++	option port '44025'
++	option tls '0'
++	option transport 'raw'
++	option tcp_guise 'none'
++	option tcp_fast_open '0'
++	option tcpMptcp '0'
++
+ config nodes 'rulenode'
+ 	option remarks 'rulenode'
+ 	option type 'Xray'
+ 	option protocol '_shunt'
+ 	option PrivateIP '_direct'
+-	option default_node 'examplenode'
++	option default_node 'openrung'
+ 	option domainStrategy 'IPOnDemand'
+ 	option domainMatcher 'hybrid'
+ 	option write_ipset_direct '1'
